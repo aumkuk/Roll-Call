@@ -369,7 +369,7 @@ var LS_DATA='rollcall.data', LS_STATE='rollcall.state.';
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 
-var data, state, filter='todo', hideAbsent=(lsGet('rollcall.hideRed')==='1'), sortMode=(lsGet('rollcall.sort')||(lsGet('rollcall.sortAZ')==='1'?'az':'pdf')), query='';
+var data, state, filter='todo', hideAbsent=(lsGet('rollcall.hideRed')==='1'), sortMode=(lsGet('rollcall.sort')||'split'), query='';
 
 function loadData(){
   var saved=lsGet(LS_DATA);
