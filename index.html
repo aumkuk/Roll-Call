@@ -44,6 +44,9 @@ header{position:sticky;top:0;z-index:20;background:var(--red-d);color:#fff;box-s
 .seg{display:flex;margin-top:6px;background:#eef0f3;border-radius:12px;padding:3px}
 .seg button{flex:1;border:0;background:transparent;padding:6px 4px;border-radius:9px;font-size:14px;color:#374151}
 .seg button.on{background:#fff;color:var(--red-d);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sortrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted);white-space:nowrap}
+.sortrow .seg{flex:1;margin-top:0}
+.seg.sm button{padding:5px 4px;font-size:13px}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid #d1d5db;background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;white-space:nowrap}
@@ -99,6 +102,10 @@ section.dept{background:var(--card);border-radius:14px;margin-bottom:12px;overfl
 .sheet .opt small{display:block;color:var(--muted);font-size:12.5px}
 .sheet .opt.danger{color:var(--red-d);background:var(--red-l)}
 .sheet label.sw{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#f6f7f9;border-radius:12px;margin-bottom:8px;font-size:15px}
+.sortlbl{font-size:13px;color:var(--muted);margin:10px 4px 6px}
+.sortgrp label.sw{padding:10px 14px;margin-bottom:6px}
+.subhead{padding:7px 14px;font-size:12.5px;font-weight:700;color:var(--st-r-d);background:#fff;border-bottom:1px solid rgba(0,0,0,.09);border-top:2px solid var(--st-r-d)}
+.subhead.g{color:var(--st-g-d);border-top-color:var(--st-g-d)}
 .sheet label.sw input{width:22px;height:22px;accent-color:var(--red)}
 .drop{position:fixed;inset:0;background:rgba(153,27,27,.85);color:#fff;z-index:70;display:none;place-items:center;font-size:22px;font-weight:700}
 .drop.show{display:grid}
@@ -163,6 +170,11 @@ body.landing #start{display:flex}
       <button data-f="done" data-i18n="fDone"></button>
       <button data-f="all" data-i18n="fAll"></button>
     </div>
+    <div class="sortrow"><span data-i18n="sortBy"></span><div class="seg sm" id="sortSeg">
+      <button data-s="pdf" data-i18n="sPdf"></button>
+      <button data-s="az" data-i18n="sAz"></button>
+      <button data-s="split" data-i18n="sSplit"></button>
+    </div></div>
     <div class="chips" id="chips"></div>
   </div>
 </header>
@@ -175,7 +187,6 @@ body.landing #start{display:flex}
 <div class="sheet" id="sheet">
   <h3 data-i18n="menuTitle"></h3>
   <button class="opt" id="optLoad">📄<span data-i18n="optLoad"></span></button>
-  <label class="sw"><input type="checkbox" id="optSort"> <span data-i18n="optSort"></span></label>
   <button class="opt" id="optCopy">📋<span data-i18n="optCopy"></span></button>
   <button class="opt" id="optPrint">🖨️<span data-i18n="optPrint"></span></button>
   <button class="opt danger" id="optReset">↺<span data-i18n="optReset"></span></button>
@@ -322,7 +333,7 @@ var I18N={
 th:{title:'เช็คชื่อฉุกเฉิน',sub:'Emergency Roll Call',dzTitle:'ลากไฟล์ Presence control list (PDF) มาวางที่นี่',dzSub:'หรือแตะปุ่มด้านล่างเพื่อเลือกไฟล์',pick:'เลือกไฟล์ PDF',
 offline:'ทำงานแบบออฟไลน์ ไม่ต้องต่ออินเทอร์เน็ต · ไฟล์ไม่ถูกส่งออกจากเครื่อง',menu:'☰ เมนู',menuTitle:'เมนู',onSite:'อยู่ในบริษัท',found:'พบแล้ว',missing:'ยังไม่พบ',
 search:'ค้นหาชื่อ',fTodo:'ยังไม่พบ',fDone:'พบแล้ว',fAll:'ทั้งหมด',undo:'ยกเลิก',
-optLoad:'โหลดรายชื่อจาก PDF ใหม่<small>กลับไปหน้าลากไฟล์ เพื่อใช้ Presence control list ล่าสุด</small>',hideRed:'ซ่อนคนที่ไม่อยู่บริษัท',optSort:'เรียงชื่อตามตัวอักษร (A-Z)',legG:'อยู่ในบริษัท',legR:'คาดว่าไม่อยู่ในบริษัท',legF:'พบแล้ว',
+optLoad:'โหลดรายชื่อจาก PDF ใหม่<small>กลับไปหน้าลากไฟล์ เพื่อใช้ Presence control list ล่าสุด</small>',hideRed:'ซ่อนคนที่ไม่อยู่บริษัท',sortBy:'เรียง',sPdf:'ตาม PDF',sAz:'A-Z',sSplit:'แยกกลุ่ม + A-Z',subIn:'อยู่ในบริษัท ({0})',subOut:'คาดว่าไม่อยู่ในบริษัท ({0})',legG:'อยู่ในบริษัท',legR:'คาดว่าไม่อยู่ในบริษัท',legF:'พบแล้ว',
 optCopy:'คัดลอกรายชื่อที่ยังไม่พบ<small>สำหรับส่งต่อใน LINE / Teams / อีเมล</small>',optPrint:'พิมพ์ / บันทึกเป็น PDF',optReset:'เริ่มเช็คใหม่<small>ล้างเครื่องหมายทั้งหมดของรายชื่อชุดนี้</small>',
 drop:'วางไฟล์ PDF ที่นี่',loading:'กำลังอ่านไฟล์ PDF...',staffGuests:'พนักงาน {0} + แขก {1}',inAt:'เข้า {0}',outLast:'สถานะออก · สแกนล่าสุด {0}',notIn:'ไม่ได้สแกนเข้า',
 foundAt:'✓ พบเวลา {0}',extra:'นอกรายชื่อ',unnamedVisitor:'ผู้มาติดต่อ (ไม่ระบุชื่อ)',host:'ผู้รับผิดชอบ: {0}',persons:'{0} คน',dataAt:'ข้อมูลสแกนเข้า ณ {0}',
@@ -335,7 +346,7 @@ errRead:'อ่านไฟล์ไม่สำเร็จ: {0}',resume:'ท�
 en:{title:'Emergency Roll Call',sub:'เช็คชื่อฉุกเฉิน',dzTitle:'Drop the Presence control list (PDF) here',dzSub:'or tap the button below to choose a file',pick:'Choose PDF file',
 offline:'Works offline, no internet needed · the file never leaves this device',menu:'☰ Menu',menuTitle:'Menu',onSite:'On site',found:'Found',missing:'Missing',
 search:'Search name',fTodo:'Missing',fDone:'Found',fAll:'All',undo:'Undo',
-optLoad:'Load a new PDF list<small>Back to the drop screen to use the latest Presence control list</small>',hideRed:'Hide not on site',optSort:'Sort names alphabetically (A-Z)',legG:'On site',legR:'Likely not on site',legF:'Found',
+optLoad:'Load a new PDF list<small>Back to the drop screen to use the latest Presence control list</small>',hideRed:'Hide not on site',sortBy:'Sort',sPdf:'PDF order',sAz:'A-Z',sSplit:'Split + A-Z',subIn:'On site ({0})',subOut:'Likely not on site ({0})',legG:'On site',legR:'Likely not on site',legF:'Found',
 optCopy:'Copy list of missing people<small>To paste into LINE / Teams / email</small>',optPrint:'Print / Save as PDF',optReset:'Start over<small>Clear all check marks for this list</small>',
 drop:'Drop PDF file here',loading:'Reading PDF file...',staffGuests:'Staff {0} + Visitors {1}',inAt:'In {0}',outLast:'Checked out · last scan {0}',notIn:'Not checked in',
 foundAt:'✓ Found at {0}',extra:'Not on list',unnamedVisitor:'Visitor (no name)',host:'Host: {0}',persons:'{0} people',dataAt:'Check-in data as of {0}',
@@ -358,7 +369,7 @@ var LS_DATA='rollcall.data', LS_STATE='rollcall.state.';
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 
-var data, state, filter='todo', hideAbsent=(lsGet('rollcall.hideRed')==='1'), sortAZ=(lsGet('rollcall.sortAZ')==='1'), query='';
+var data, state, filter='todo', hideAbsent=(lsGet('rollcall.hideRed')==='1'), sortMode=(lsGet('rollcall.sort')||(lsGet('rollcall.sortAZ')==='1'?'az':'pdf')), query='';
 
 function loadData(){
   var saved=lsGet(LS_DATA);
@@ -440,7 +451,10 @@ function visitorRow(v,i){
 
 function ordered(arr,key){
   var idx=arr.map(function(_,i){return i;});
-  if(sortAZ)idx.sort(function(a,b){return key(arr[a]).localeCompare(key(arr[b]),'en',{sensitivity:'base'})||a-b;});
+  if(sortMode!=='pdf')idx.sort(function(a,b){
+    if(sortMode==='split'){var ga=arr[a].in===false?1:0,gb=arr[b].in===false?1:0;if(ga!==gb)return ga-gb;}
+    return key(arr[a]).localeCompare(key(arr[b]),'en',{sensitivity:'base'})||a-b;
+  });
   return idx;
 }
 function render(){
@@ -464,12 +478,22 @@ function render(){
         if(match((v.name||'')+' '+v.company+' '+v.host)&&(query||passFilter(on)))rows+=visitorRow(v,i);
       });
     }else{
+      var lastG='';
       ordered(data.people,function(p){return p.name;}).forEach(function(i){var p=data.people[i];
         if(p.dept!==d)return;
         var on=!!state.p[i];
         if(!p.in&&hideAbsent&&!query)return;
         total++;
-        if(match(p.name)&&(query||passFilter(on)))rows+=personRow(p,i);
+        if(match(p.name)&&(query||passFilter(on))){
+          if(sortMode==='split'&&!(hideAbsent&&!query)){
+            var g=p.in?'g':'r';
+            if(g!==lastG){
+              var n=data.people.filter(function(q,k){return q.dept===d&&q.in===p.in&&(query?match(q.name):passFilter(!!state.p[k]));}).length;
+              rows+='<div class="subhead '+g+'">'+T(p.in?'subIn':'subOut',n)+'</div>';lastG=g;
+            }
+          }
+          rows+=personRow(p,i);
+        }
       });
     }
     if(!total||(query&&!rows))return;
@@ -547,8 +571,12 @@ function sheet(show){document.getElementById('sheet').classList.toggle('show',sh
 document.getElementById('menuBtn').onclick=function(){sheet(true);};
 document.getElementById('sheetBg').onclick=function(){sheet(false);};
 document.getElementById('optAbsent').checked=hideAbsent;
-document.getElementById('optSort').checked=sortAZ;
-document.getElementById('optSort').onchange=function(){sortAZ=this.checked;lsSet('rollcall.sortAZ',sortAZ?'1':'0');sheet(false);render();};
+function markSort(){document.querySelectorAll('#sortSeg button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-s')===sortMode);});}
+markSort();
+document.getElementById('sortSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  sortMode=b.getAttribute('data-s');lsSet('rollcall.sort',sortMode);markSort();render();
+});
 document.getElementById('optAbsent').onchange=function(){hideAbsent=this.checked;lsSet('rollcall.hideRed',hideAbsent?'1':'0');render();};
 document.getElementById('optPrint').onclick=function(){sheet(false);setTimeout(function(){window.print();},300);};
 document.getElementById('optReset').onclick=function(){
